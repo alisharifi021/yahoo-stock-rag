@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Yahoo Stock Chart</title>
+  <script src="https://cdn.plot.ly/plotly-4.1.1.min.js"></script>
+</head>
+<body>
+  <h1>Yahoo Finance Candlestick Chart</h1>
+
+  <label for="priceFile">Choose your prices.json file</label>
+  <input id="priceFile" type="file" accept=".json">
+  <div id="chart"></div>
+
+  <script>
+    document.getElementById("priceFile").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const { symbol, prices } = JSON.parse(await file.text());
+
+      Plotly.newPlot("chart", [{
+        type: "candlestick",
+        x: prices.map((day) => day.date.slice(0, 10)),
+        open: prices.map((day) => day.open),
+        high: prices.map((day) => day.high),
+        low: prices.map((day) => day.low),
+        close: prices.map((day) => day.close)
+      }], {
+        title: { text: `${symbol} Daily Prices` },
+        xaxis: { rangeslider: { visible: false } },
+        yaxis: { title: { text: "Price (USD)" } }
+      }, { responsive: true });
+    });
+  </script>
+</body>
+</html>
